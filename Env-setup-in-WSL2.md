@@ -1,0 +1,90 @@
+# Option 1: docker (Author recommended) in WSL2(Ubuntu22.04)
+## Step#0: Set up preliminaries
+1. NVIDIA Drivers (in Windows)
+2. WSL2
+3. Docker (in WSL2)
+
+## Step#1: CUDA Installation
+### Install CUDA
+https://developer.nvidia.com/cuda-toolkit-archive
+
+
+***
+  
+### Install the new key (for Ubuntu22.04)
+```
+wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.0-1_all.deb
+sudo dpkg -i cuda-keyring_1.0-1_all.deb
+```
+### Remove the outdated signing key
+`sudo apt-key del 7fa2af80`
+### Update the package index files
+`sudo apt-get update`
+
+https://developer.nvidia.com/blog/updating-the-cuda-linux-gpg-repository-key/
+
+***
+
+### Install the new cuda-keyring package
+```
+wget https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64/cuda-keyring_1.1-1_all.deb
+sudo dpkg -i cuda-keyring_1.1-1_all.deb
+```
+### Remove the outdated signing key
+`sudo apt-key del 7fa2af80`
+### Update the package index files
+`sudo apt-get update`
+
+https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html#wsl  
+https://forums.developer.nvidia.com/t/updating-the-cuda-linux-gpg-repository-key/212897/60?page=4
+
+## Step#2: Source CUDA Installation Path
+### Add Path to .bahsrc (System Environment)
+```
+export CUDA_HOME=/usr/local/cuda-12.3
+export PATH=$PATH:$CUDA_HOME/bin
+export LD_LIBRARY_PATH=/usr/local/cuda-12.3/lib64${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}
+```  
+
+`source ~/.bashrc`
+
+### Add Path to .profile (System Environment)
+`export PATH=/usr/local/cuda-12.3/bin${PATH:+:${PATH}}`  
+`source ~/.profile`
+
+
+## Step#3: FoundationPose 
+GitHub: https://github.com/NVlabs/FoundationPose  
+### Docker build Preparation
+```
+sudo apt-get install x11-xserver-utils
+sudo apt-get update
+```
+
+### Build docker
+1. Update docker image and torch version in `docker/dockerfile`:
+```
+FROM nvidia/cuda:12.1.0-devel-ubuntu20.04
+
+...
+
+RUN conda init bash &&\
+    echo "conda activate my" >> ~/.bashrc &&\
+    conda activate my &&\
+    pip install torchvision==0.16.0+cu121 torchaudio==2.1.0 torch==2.1.0+cu121 --index-url https://download.pytorch.org/whl/cu121 &&\
+...
+```
+
+2. Update the compiler flags in bundlesdf/mycuda/setup.py from c++14 to c++17:
+```
+nvcc_flags = ['-Xcompiler', '-O3', '-std=c++17', '-U__CUDA_NO_HALF_OPERATORS__', '-U__CUDA_NO_HALF_CONVERSIONS__', '-U__CUDA_NO_HALF2_OPERATORS__']
+c_flags = ['-O3', '-std=c++17']
+```  
+https://github.com/NVlabs/FoundationPose/issues/27
+
+3. Setup the remaining steps as the author recommended
+
+
+### Data Prepare
+Setup `weights`as the author recommended
+
