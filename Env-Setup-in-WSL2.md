@@ -9,22 +9,6 @@
 https://developer.nvidia.com/cuda-toolkit-archive
 
 
-***
-  
-### Install the new key (for Ubuntu22.04)
-```
-wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.0-1_all.deb
-sudo dpkg -i cuda-keyring_1.0-1_all.deb
-```
-### Remove the outdated signing key
-`sudo apt-key del 7fa2af80`
-### Update the package index files
-`sudo apt-get update`
-
-https://developer.nvidia.com/blog/updating-the-cuda-linux-gpg-repository-key/
-
-***
-
 ### Install the new cuda-keyring package
 ```
 wget https://developer.download.nvidia.com/compute/cuda/repos/wsl-ubuntu/x86_64/cuda-keyring_1.1-1_all.deb
