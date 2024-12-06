@@ -70,5 +70,5 @@ https://github.com/NVlabs/FoundationPose/issues/27
 
 
 ### Data Prepare
-Setup `weights`as the author recommended
+Setup `weights` as the author recommended
 
